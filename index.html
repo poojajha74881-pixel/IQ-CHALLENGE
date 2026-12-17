@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>IQ Challenge</title>
+<meta name="claude:search" content="IQ Challenge is a ten question brain test with tough number series, logic puzzles, probability, maths and verbal reasoning questions drawn at random from a bigger bank. Each question has a timer. At the end it shows an estimated IQ score, a category breakdown and the explanations. For fun only, not a clinical test. Similar to Mensa style practice quizzes.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f1e7;--card:#fffdf8;--ink:#1c1b22;--mute:#6a6672;--line:#ddd5c4;--acc:#2b3cff;--accink:#fff;--hot:#e8472b;--ok:#1f9d63;color-scheme:light dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15141b;--card:#1e1d27;--ink:#f1eee6;--mute:#a09cab;--line:#34323f;--acc:#7b89ff;--accink:#10101a;--hot:#ff7b5f;--ok:#4cd592}}
+:root[data-theme="dark"]{--bg:#15141b;--card:#1e1d27;--ink:#f1eee6;--mute:#a09cab;--line:#34323f;--acc:#7b89ff;--accink:#10101a;--hot:#ff7b5f;--ok:#4cd592}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-tap-highlight-color:transparent}
+#app{max-width:520px;margin:0 auto;padding:22px 18px 40px}
+[hidden]{display:none!important}
+h1,h2,.serif{font-family:'Fraunces',Georgia,serif}
+h1{font-size:clamp(44px,13vw,64px);line-height:1;margin:18px 0 12px;font-weight:800}
+h1 em{color:var(--acc);font-style:normal}
+p{line-height:1.5;margin:8px 0}
+.mute{color:var(--mute)}
+input{width:100%;font:500 18px system-ui,sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:14px;margin-top:16px}
+input:focus{outline:none;border-color:var(--acc)}
+.btn{display:block;width:100%;margin-top:14px;font:700 18px system-ui,sans-serif;color:var(--accink);background:var(--acc);border:0;border-radius:12px;padding:15px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn:focus-visible,.opt:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.top{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:15px}
+.chip{font-size:13px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--mute)}
+#bar{height:8px;border-radius:4px;background:var(--line);margin:12px 0 22px;overflow:hidden}
+#bar i{display:block;height:100%;width:100%;background:var(--acc)}
+#bar i.low{background:var(--hot)}
+#q{font-family:'Fraunces',Georgia,serif;font-size:clamp(22px,6vw,28px);line-height:1.3;font-weight:600;margin:0 0 20px;min-height:110px}
+.opt{display:block;width:100%;text-align:left;font:600 18px system-ui,sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:15px 16px;margin-bottom:10px;cursor:pointer}
+.opt:active{transform:scale(.99)}
+.opt.sel{border-color:var(--acc);background:var(--acc);color:var(--accink)}
+.opt:disabled{cursor:default}
+#iq{font-size:clamp(88px,28vw,128px);line-height:1;font-weight:800;margin:6px 0;color:var(--acc)}
+#meter{position:relative;height:12px;border-radius:6px;margin:22px 0 6px;background:linear-gradient(90deg,#e8472b,#f2b134,#4cb97f,#2b3cff)}
+#mk{position:absolute;top:-6px;width:6px;height:24px;border-radius:3px;background:var(--ink);transform:translateX(-3px)}
+.scale{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:20px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.stat b{display:block;font-size:22px}
+.stat span{font-size:13px;color:var(--mute)}
+details{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 14px}
+summary{font-weight:700;padding:12px 0;cursor:pointer}
+.rv{border-top:1px solid var(--line);padding:12px 0;font-size:15px}
+.rv b.ok{color:var(--ok)}.rv b.no{color:var(--hot)}
+.note{font-size:13px;color:var(--mute);margin-top:18px}
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="intro">
+    <div class="chip" style="display:inline-block">10 sawaal · tough level</div>
+    <h1>IQ <em>Challenge</em></h1>
+    <p>Pattern, logic, ganit aur shabd-paheli ke 10 mushkil sawaal. Har sawaal ke liye 90 second milte hain, aur piche jaana allowed nahi hai. Bank mein 50 sawaal hain, jinme se har baar 10 naye chune jaate hain.</p>
+    <input id="name" type="text" maxlength="24" placeholder="Aapka naam (optional)" autocomplete="off">
+    <button class="btn" id="start">Test shuru karo</button>
+    <p class="mute" id="prev"></p>
+  </section>
+
+  <section id="quiz" hidden>
+    <div class="top"><span id="cnt">Sawal 1/10</span><span class="chip" id="cat"></span><span id="tm">1:30</span></div>
+    <div id="bar"><i></i></div>
+    <p id="q"></p>
+    <div id="opts"></div>
+  </section>
+
+  <section id="res" hidden>
+    <p class="mute" id="who"></p>
+    <div id="iq" class="serif"></div>
+    <h2 id="lab" style="margin:0 0 4px;font-size:26px"></h2>
+    <div id="meter"><div id="mk"></div></div>
+    <div class="scale"><span>70</span><span>100</span><span>130</span><span>150</span></div>
+    <div class="stats" id="stats"></div>
+    <details><summary>Jawab aur explanation dekho</summary><div id="rv"></div></details>
+    <button class="btn" id="again">Naye sawaal, dobara test</button>
+    <button class="btn ghost" id="copy">Score copy karo</button>
+    <p class="note">Yeh sirf ek fun estimate hai. Asli IQ test trained psychologist ke saath hota hai aur isse alag hota hai.</p>
+  </section>
+</div>
+<script>
+(function(){
+var BANK=[
+{c:'Pattern',d:1,q:'2, 6, 12, 20, 30, ?',o:['36','40','42','44'],a:2,e:'Antar 4, 6, 8, 10 hai, to agla antar 12: 30 + 12 = 42.'},
+{c:'Pattern',d:2,q:'2, 3, 5, 9, 17, 33, ?',o:['49','57','64','65'],a:3,e:'Antar 1, 2, 4, 8, 16 hai (dugna). Agla antar 32: 33 + 32 = 65.'},
+{c:'Pattern',d:2,q:'4, 6, 9, 13.5, ?',o:['18','19.5','20.25','21'],a:2,e:'Har number ko 1.5 se guna kiya: 13.5 x 1.5 = 20.25.'},
+{c:'Pattern',d:3,q:'2, 12, 36, 80, 150, ?',o:['222','240','252','264'],a:2,e:'Pattern n x n x (n+1) hai. n = 6 par 36 x 7 = 252.'},
+{c:'Pattern',d:2,q:'7, 10, 8, 11, 9, 12, ?',o:['10','13','9','15'],a:0,e:'Baari baari se +3 aur -2 hota hai: 12 - 2 = 10.'},
+{c:'Pattern',d:2,q:'A, C, F, J, O, ?',o:['S','T','U','V'],a:2,e:'Letters ke beech ka antar 2, 3, 4, 5 hai, agla 6: O (15) + 6 = U (21).'},
+{c:'Logic',d:2,q:'Sabhi bloops razzies hain. Kuch razzies lazzies hain. Isse pakka kya nikalta hai?',o:['Sabhi bloops lazzies hain','Kuch bloops lazzies hain','Koi bloop lazzie nahi','Upar mein se kuch bhi pakka nahi nikalta'],a:3,e:'Jo razzies lazzies hain, unme koi bloop ho hi na, aisa mumkin hai. Isliye kuch pakka nahi.'},
+{c:'Logic',d:2,q:'Raj Simran se lamba hai. Simran Tina se lamba hai. Uday Raj se lamba hai, lekin Vimal Uday se lamba hai. Lambai mein teesre number par kaun hai (sabse lamba pehla)?',o:['Uday','Raj','Simran','Vimal'],a:1,e:'Kram: Vimal > Uday > Raj > Simran > Tina. Teesra Raj.'},
+{c:'Logic',d:3,q:'Ek dweep par kuch log hamesha sach bolte hain, baaki hamesha jhooth. A kehta hai: "Hum dono jhoothe hain." Asliyat kya hai?',o:['Dono sachche','Dono jhoothe','A jhootha, B sachcha','A sachcha, B jhootha'],a:2,e:'A sachcha hota to uski baat jhooth ho jaati, yeh contradiction hai. To A jhootha hai, yani "dono jhoothe" galat hai, isliye B sachcha.'},
+{c:'Logic',d:2,q:'Aaj budhvaar hai. Aaj se 250 din baad kaun sa din hoga?',o:['Somvaar','Mangalvaar','Ravivaar','Shanivaar'],a:0,e:'250 = 7 x 35 + 5. Budhvaar se 5 din aage Somvaar aata hai.'},
+{c:'Ganit',d:2,q:'Ravi ki umar uske bete ki umar se 4 guna hai. 5 saal baad woh bete se 3 guna hogi. Ravi ki abhi umar kitni hai?',o:['32','36','40','44'],a:2,e:'Bete ki umar x: 4x + 5 = 3(x + 5), to x = 10. Ravi 40 saal ka hai.'},
+{c:'Ganit',d:2,q:'Pipe A tank ko 12 ghante mein bharta hai, pipe B 4 ghante mein. Ek leak poore bhare tank ko 6 ghante mein khaali kar deta hai. Teeno chalu hon to khaali tank kitne ghante mein bharega?',o:['4','6','8','3'],a:1,e:'1/12 + 1/4 - 1/6 = 1/6 har ghante, yani 6 ghante.'},
+{c:'Ganit',d:2,q:'Ek ghanta 6 baje 6 baar bajta hai aur ismein 25 second lagte hain. 12 baje 12 baar bajne mein kitna time lagega?',o:['50 second','55 second','60 second','66 second'],a:1,e:'6 baar = 5 gap, har gap 5 second. 12 baar = 11 gap = 55 second.'},
+{c:'Ganit',d:1,q:'Ek cheez ka daam ₹100 hai. Pehle 20% chhoot di, phir usi naye daam par 20% badha diya. Ab daam kitna hai?',o:['₹100','₹96','₹104','₹98'],a:1,e:'100 x 0.8 = 80, phir 80 x 1.2 = 96.'},
+{c:'Ganit',d:3,q:'Do pase ek saath phenke gaye. Kam se kam ek pase par 6 aane ki probability kya hai?',o:['1/3','11/36','5/18','13/36'],a:1,e:'Koi 6 na aane ke 25 tareeke hain, to 1 - 25/36 = 11/36.'},
+{c:'Ganit',d:2,q:'100 se 200 ke beech (dono shaamil) kitne numbers 7 se poore divisible hain?',o:['13','14','15','16'],a:1,e:'Pehla 105 (7 x 15), aakhri 196 (7 x 28). 28 - 15 + 1 = 14.'},
+{c:'Ganit',d:3,q:'Har ladke ke bhaiyon ki ginti uski behnon ke barabar hai. Har ladki ki behnon ki ginti uske bhaiyon ki aadhi hai. Parivaar mein kul kitne bachche hain?',o:['5','6','7','8'],a:2,e:'b ladke, g ladkiyan: b - 1 = g aur g - 1 = b/2. Hal: b = 4, g = 3, kul 7.'},
+{c:'Ganit',d:2,q:'Ek 3x3x3 cube ke chhe face paint kiye gaye, phir use 27 chhote cubes mein kaata. Kitne chhote cubes ke exactly 2 face paint hain?',o:['6','8','12','24'],a:2,e:'Har edge ka beech wala cube: 12 edges x 1 = 12.'},
+{c:'Ganit',d:3,q:'Ek bag mein 3 laal aur 2 neeli goliyan hain. Bina wapas rakhe do goliyan nikaali gayin. Dono ka rang ek jaisa hone ki probability kya hai?',o:['2/5','1/2','3/10','3/5'],a:0,e:'Laal-laal: 3/5 x 2/4 = 3/10. Neeli-neeli: 2/5 x 1/4 = 1/10. Jod 4/10 = 2/5.'},
+{c:'Shabd',d:2,q:'Kanjoos : Fizoolkharch :: Kayar : ?',o:['Darpok','Nidar','Chalaak','Seedha'],a:1,e:'Kanjoos ka ulta fizoolkharch hota hai, waise hi kayar ka ulta nidar.'},
+{c:'Pattern',d:2,q:'1, 2, 6, 24, 120, ?',o:['600','720','840','480'],a:1,e:'Har baar 2, 3, 4, 5, 6 se guna hota hai: 120 x 6 = 720.'},
+{c:'Pattern',d:2,q:'5, 11, 23, 47, 95, ?',o:['189','190','191','193'],a:2,e:'Har number x 2 + 1: 95 x 2 + 1 = 191.'},
+{c:'Pattern',d:2,q:'3, 8, 18, 38, 78, ?',o:['148','156','158','160'],a:2,e:'Har number x 2 + 2: 78 x 2 + 2 = 158.'},
+{c:'Pattern',d:3,q:'1, 2, 4, 7, 12, 20, 33, ?',o:['51','53','54','56'],a:2,e:'Antar 1, 2, 3, 5, 8, 13 (Fibonacci) hai. Agla antar 21: 33 + 21 = 54.'},
+{c:'Pattern',d:3,q:'1, 4, 27, 256, ?',o:['625','1024','3125','3000'],a:2,e:'Pattern 1^1, 2^2, 3^3, 4^4 hai. Agla 5^5 = 3125.'},
+{c:'Pattern',d:2,q:'Z, X, U, Q, L, ?',o:['G','F','E','H'],a:1,e:'Letters peeche jaate hain: -2, -3, -4, -5, agla -6. L (12) - 6 = F (6).'},
+{c:'Pattern',d:2,q:'2, 4, 3, 9, 4, 16, 5, ?',o:['20','25','36','30'],a:1,e:'Do series mili hain: 2, 3, 4, 5 aur unke squares 4, 9, 16, 25.'},
+{c:'Pattern',d:3,q:'0, 1, 3, 8, 21, 55, ?',o:['133','144','165','89'],a:1,e:'Har number = 3 x pichla - usse pehle wala: 3 x 55 - 21 = 144.'},
+{c:'Logic',d:2,q:'Anu Bela se pehle aayi. Chitra Dev ke baad lekin Bela se pehle aayi. Dev Anu ke baad aaya. Esha sabse aakhir mein aayi. Sabse pehle kaun aaya?',o:['Anu','Dev','Chitra','Bela'],a:0,e:'Kram: Anu, Dev, Chitra, Bela, Esha.'},
+{c:'Logic',d:2,q:'Kuch teachers writers hain. Sabhi writers painters hain. Isse pakka kya nikalta hai?',o:['Sabhi teachers painters hain','Kuch teachers painters hain','Koi painter teacher nahi','Sabhi painters writers hain'],a:1,e:'Jo teachers writers hain woh sab painters bhi hain, to kuch teachers painters hain.'},
+{c:'Logic',d:2,q:'Ek kamre mein 3 switch hain, doosre band kamre mein ek bulb. Aap bulb wale kamre mein sirf ek baar ja sakte ho. Switch pehchanne ka sahi tareeka?',o:['Ek switch kuch der on rakho phir off karo, doosra on karo, phir kamre mein jaakar roshni aur bulb ki garmi dekho','Teeno switch ek saath on karo','Sirf ek switch on karke bulb dekho','Teeno off rakh kar bulb ko chhuo'],a:0,e:'Jalta bulb = on wala switch. Garam lekin band bulb = pehle on kiya hua. Thanda band bulb = teesra switch.'},
+{c:'Logic',d:3,q:'Do darwaze hain: ek se nikalna safe hai, doosre mein khatra. Do guard hain: ek hamesha sach bolta hai, doosra hamesha jhooth, aap nahi jaante kaun kaun. Aap kisi ek guard se sirf ek sawaal pooch sakte ho. Sabse sahi sawaal kaun sa hai?',o:['Kya yeh darwaza safe hai?','Agar main doosre guard se poochhun ki safe darwaza kaun sa hai, woh kya batayega? (phir ulta darwaza chuno)','Tumhara naam kya hai?','Kya tum hamesha sach bolte ho?'],a:1,e:'Dono guard khatre wale darwaze ko hi safe bataenge (ek sach ulta bolega, ek jhooth ulta). Isliye jo batayein usse ulta darwaza chuno.'},
+{c:'Logic',d:1,q:'Ek ghar mein 4 bete hain aur har bete ki ek behen hai. Ghar mein kul kitne bachche hain?',o:['5','8','4','9'],a:0,e:'Sabhi bhaiyon ki behen ek hi hai. 4 bete + 1 beti = 5.'},
+{c:'Logic',d:2,q:'3:15 baje ghadi ki ghante aur minute ki sui ke beech kitna kon hota hai?',o:['0 degree','7.5 degree','15 degree','22.5 degree'],a:1,e:'Minute ki sui 90 degree par. Ghante ki sui 3 x 30 + 15 x 0.5 = 97.5 degree par. Antar 7.5 degree.'},
+{c:'Logic',d:3,q:'Teen peti hain: ek mein sirf seb, ek mein sirf santra, ek mein dono mix. Teeno ke labels ("Seb", "Santra", "Seb+Santra") galat lage hain. Aap ek peti se ek fal nikaal sakte ho. Kis peti se nikaaloge taaki teeno labels sahi kar sako?',o:['"Seb" label wali','"Santra" label wali','"Seb+Santra" label wali','Kisi se bhi chalega'],a:2,e:'Mix label wali peti asal mein mix nahi hai, to jo fal niklega wahi uski asli type. Baaki do labels uske hisaab se ulte-sulte karke theek ho jaate hain.'},
+{c:'Logic',d:2,q:'Agar 3 billiyan 3 chuhe 3 minute mein pakadti hain, to 100 billiyan 100 chuhe kitne minute mein pakadengi?',o:['3','100','33','300'],a:0,e:'Har billi 3 minute mein ek chuha pakadti hai. 100 billiyan 100 chuhe bhi 3 minute mein.'},
+{c:'Logic',d:1,q:'Ek talab mein lily ka patta har din double hota hai. 48 din mein poora talab bhar jaata hai. Aadha talab kitne din mein bhara tha?',o:['24','46','47','40'],a:2,e:'Har din double hota hai, to poora bharne se ek din pehle, yani 47ven din, aadha tha.'},
+{c:'Logic',d:1,q:'Ek bat aur ball ka total ₹110 hai. Bat ball se ₹100 zyada mahenga hai. Ball ka daam kya hai?',o:['₹10','₹5','₹15','₹1'],a:1,e:'Ball x, bat x + 100: 2x + 100 = 110, to x = 5.'},
+{c:'Ganit',d:2,q:'Ek train A se B 60 km/h se jaati hai aur wapas 40 km/h se aati hai. Poore safar ki average speed kitni hai?',o:['50 km/h','48 km/h','45 km/h','52 km/h'],a:1,e:'Average = 2 x 60 x 40 / (60 + 40) = 48 km/h.'},
+{c:'Ganit',d:3,q:'7 ki ghaat 100 (7^100) ka aakhri digit kya hoga?',o:['1','3','7','9'],a:0,e:'7 ki ghaat ka cycle 7, 9, 3, 1 hai (4 ka chakkar). 100 chaar ka multiple hai, to aakhri digit 1.'},
+{c:'Ganit',d:2,q:'Ek number ko 5 se bhaag dene par 3 bachta hai. Uske dugne ko 5 se bhaag dene par kitna bachega?',o:['1','3','6','2'],a:0,e:'Number 5k + 3, dugna 10k + 6. 6 ko 5 se bhaagne par 1 bachta hai.'},
+{c:'Ganit',d:2,q:'Do numbers ka sum 20 aur product 96 hai. Unke squares ka sum kitna hai?',o:['192','208','200','216'],a:1,e:'(a + b)^2 - 2ab = 400 - 192 = 208.'},
+{c:'Ganit',d:2,q:'1 se 50 tak ke saare odd numbers ka sum kitna hai?',o:['575','600','625','650'],a:2,e:'Pehle n odd numbers ka sum n^2 hota hai. 25 odd numbers hain, to 25^2 = 625.'},
+{c:'Ganit',d:2,q:'Ek rectangle ki lambai 20% badha di gayi aur chaudai 20% ghata di gayi. Area par kya asar hua?',o:['Koi badlav nahi','4% kam','4% zyada','2% kam'],a:1,e:'1.2 x 0.8 = 0.96, yani area 4% kam.'},
+{c:'Ganit',d:2,q:'Ek sikka teen baar uchhala gaya. Kam se kam do baar Heads aane ki probability kya hai?',o:['1/2','3/8','5/8','1/4'],a:0,e:'Kul 8 outcomes mein HHH, HHT, HTH, THH favourable hain. 4/8 = 1/2.'},
+{c:'Ganit',d:3,q:'Ek cheez 25% nuksaan par bechi gayi. Agar woh ₹60 zyada mein bechi jaati to 5% nafa hota. Cost price kitna hai?',o:['₹150','₹200','₹250','₹180'],a:1,e:'0.75C + 60 = 1.05C, to 0.3C = 60 aur C = 200.'},
+{c:'Ganit',d:3,q:'Do numbers ka HCF 6 aur LCM 180 hai. Ek number 30 hai. Doosra number kaun sa hai?',o:['30','36','42','45'],a:1,e:'HCF x LCM = number1 x number2: 6 x 180 = 1080 = 30 x n, to n = 36.'},
+{c:'Shabd',d:1,q:'Pankh : Udna :: Pahiya : ?',o:['Ghoomna','Sona','Khana','Tairna'],a:0,e:'Pankh ka kaam udna hai, pahiye ka kaam ghoomna.'},
+{c:'Shabd',d:2,q:'Kaun sa baaki teen se alag hai: Sitar, Tabla, Violin, Guitar?',o:['Sitar','Tabla','Violin','Guitar'],a:1,e:'Sitar, violin aur guitar taar (string) wale hain, tabla taal (percussion) wala hai.'},
+{c:'Shabd',d:3,q:'Banane wala ise bechta hai, kharidne wala ise kabhi use nahi karta, aur jo use karta hai use pata hi nahi chalta. Kya hai?',o:['Taboot','Chhata','Dawai','Ghadi'],a:0,e:'Taboot: banane wala bechta hai, khareedne wala use nahi karta aur jiske liye hai use khabar nahi hoti.'}
+];
+var TL=90,N=10;
+var $=function(i){return document.getElementById(i);};
+var qs=[],idx=0,ans=[],tmr=null,t0=0,locked=false,name='',last='';
+var bestIq=0;try{bestIq=+localStorage.getItem('iq-best')||0;}catch(e){}
+if(bestIq)$('prev').textContent='Aapka pichla best estimate: '+bestIq;
+
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+BANK.forEach(function(x,i){x.id=i;});
+var seen=[];try{seen=JSON.parse(localStorage.getItem('iq-seen')||'[]');}catch(e){}
+function fresh(a){var u=shuffle(a.filter(function(x){return seen.indexOf(x.id)<0;})),s=shuffle(a.filter(function(x){return seen.indexOf(x.id)>=0;}));return u.concat(s);}
+function remember(){qs.forEach(function(q){if(seen.indexOf(q.id)<0)seen.push(q.id);});if(seen.length>BANK.length-12)seen=qs.map(function(q){return q.id;});try{localStorage.setItem('iq-seen',JSON.stringify(seen));}catch(e){}}
+function pick(){
+  var hard=fresh(BANK.filter(function(x){return x.d===3;})).slice(0,3);
+  var rest=fresh(BANK.filter(function(x){return hard.indexOf(x)<0;})).slice(0,N-3);
+  return shuffle(hard.concat(rest)).map(function(x){
+    var ord=shuffle([0,1,2,3]);
+    return {id:x.id,c:x.c,d:x.d,q:x.q,e:x.e,o:ord.map(function(k){return x.o[k];}),a:ord.indexOf(x.a)};
+  });
+}
+function show(s){['intro','quiz','res'].forEach(function(i){$(i).hidden=(i!==s);});window.scrollTo(0,0);}
+
+function start(){
+  name=$('name').value.trim();qs=pick();remember();idx=0;ans=[];show('quiz');render();
+}
+function fmt(s){s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2);}
+function render(){
+  var q=qs[idx];locked=false;
+  $('cnt').textContent='Sawal '+(idx+1)+'/'+N;$('cat').textContent=q.c;$('q').textContent=q.q;
+  var box=$('opts');box.innerHTML='';
+  q.o.forEach(function(t,i){var b=document.createElement('button');b.className='opt';b.textContent=t;b.addEventListener('click',function(){pickAns(i,b);});box.appendChild(b);});
+  t0=Date.now();clearInterval(tmr);tick();tmr=setInterval(tick,200);
+}
+function tick(){
+  var left=TL-(Date.now()-t0)/1000,i=$('bar').firstChild;
+  $('tm').textContent=fmt(left);i.style.width=Math.max(0,left/TL*100)+'%';i.className=left<15?'low':'';
+  if(left<=0)pickAns(-1);
+}
+function pickAns(i,b){
+  if(locked)return;locked=true;clearInterval(tmr);ans.push(i);
+  if(b)b.classList.add('sel');
+  Array.prototype.forEach.call($('opts').children,function(x){x.disabled=true;});
+  setTimeout(function(){idx++;if(idx>=N)finish();else render();},300);
+}
+function label(iq){
+  return iq>=140?'Genius level':iq>=130?'Bahut tez dimaag':iq>=115?'Tez dimaag':iq>=100?'Average se upar':iq>=85?'Average':'Practice se aur behtar hoga';
+}
+function finish(){
+  var pts=0,max=0,cat={},ok=0;
+  qs.forEach(function(q,i){max+=q.d;var good=ans[i]===q.a;if(good){pts+=q.d;ok++;}
+    cat[q.c]=cat[q.c]||[0,0];cat[q.c][1]++;if(good)cat[q.c][0]++;});
+  var iq=Math.round(72+74*pts/max);
+  try{if(iq>bestIq){bestIq=iq;localStorage.setItem('iq-best',String(iq));}}catch(e){}
+  $('who').textContent=name?name+', aapka estimated IQ':'Aapka estimated IQ';
+  $('iq').textContent=iq;$('lab').textContent=label(iq);
+  $('mk').style.left=Math.min(100,Math.max(0,(iq-70)/80*100))+'%';
+  var st=$('stats');st.innerHTML='';
+  function add(v,l){var d=document.createElement('div');d.className='stat';var b=document.createElement('b');b.textContent=v;var s=document.createElement('span');s.textContent=l;d.appendChild(b);d.appendChild(s);st.appendChild(d);}
+  add(ok+'/'+N,'Sahi jawab');
+  Object.keys(cat).forEach(function(k){add(cat[k][0]+'/'+cat[k][1],k);});
+  var rv=$('rv');rv.innerHTML='';
+  qs.forEach(function(q,i){
+    var d=document.createElement('div');d.className='rv';
+    var good=ans[i]===q.a,h=document.createElement('div');
+    var b=document.createElement('b');b.className=good?'ok':'no';b.textContent=good?'✓ ':'✗ ';
+    h.appendChild(b);h.appendChild(document.createTextNode((i+1)+'. '+q.q));d.appendChild(h);
+    var y=document.createElement('div');y.className='mute';y.textContent='Aapka jawab: '+(ans[i]>=0?q.o[ans[i]]:'time khatam')+'   |   Sahi: '+q.o[q.a];d.appendChild(y);
+    var e=document.createElement('div');e.style.marginTop='4px';e.textContent=q.e;d.appendChild(e);
+    rv.appendChild(d);
+  });
+  last=(name?name+' ka ':'Mera ')+'IQ Challenge estimate: '+iq+' ('+label(iq)+'), '+ok+'/'+N+' sahi.';
+  $('copy').textContent='Score copy karo';
+  show('res');
+}
+$('start').addEventListener('click',start);
+$('again').addEventListener('click',start);
+$('copy').addEventListener('click',function(){
+  var b=this;
+  try{navigator.clipboard.writeText(last).then(function(){b.textContent='Copy ho gaya ✓';},function(){b.textContent='Copy nahi ho paaya';});}
+  catch(e){b.textContent='Copy nahi ho paaya';}
+});
+})();
+</script>
+</body>
+</html># Auto detect text files and perform LF normalization
+* text=auto
